@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPERACIÓN E-COMMERCE: 24 Horas Críticas | Simulador RA7</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; overflow: hidden; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .progress-transition { transition: width 0.5s ease-in-out, background-color 0.3s; }
+        .email-body { line-height: 1.7; color: #cbd5e1; }
+        .email-body p { margin-bottom: 1rem; }
+        .email-body table { width: 100%; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1rem; font-size: 0.875rem; }
+        .email-body th, .email-body td { border: 1px solid #334155; padding: 0.5rem; text-align: left; }
+        .email-body th { background-color: #1e293b; color: #f8fafc; }
+        
+        .glitch-effect { animation: glitch 0.2s linear infinite; color: #ef4444; }
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 2px) }
+            40% { transform: translate(-2px, -2px) }
+            60% { transform: translate(2px, 2px) }
+            80% { transform: translate(2px, -2px) }
+            100% { transform: translate(0) }
+        }
+
+        #start-screen, #end-screen { backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="h-screen flex flex-col">
+
+    <div id="start-screen" class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/95">
+        <h1 class="text-5xl font-bold text-blue-400 mb-4 tracking-tighter">OPERACIÓN E-COMMERCE</h1>
+        <h2 class="text-xl text-slate-400 mb-8 mono">24 HORAS CRÍTICAS // MÓDULO 0931 - RA 7</h2>
+        <div class="max-w-2xl text-center text-slate-300 mb-10 space-y-4">
+            <p>Atención CMO: La empresa matriz lanza su nuevo ecosistema digital en 24 horas. Tienes 25 minutos para gestionar la bandeja de entrada, coordinar a los departamentos y tomar decisiones críticas sobre la política de comercio electrónico.</p>
+            <p class="text-red-400 font-semibold">Si alguna de tus métricas (Presupuesto, Reputación o Legal) llega a 0%, o si el tiempo se agota, serás despedido y la empresa irá a la bancarrota.</p>
+            <p class="text-sm italic">Nota: Lee detenidamente los informes. El e-commerce no perdona errores de cálculo.</p>
+        </div>
+        <button onclick="startGame()" class="px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded shadow-[0_0_15px_rgba(37,99,235,0.5)] transition-all">INICIAR SIMULACIÓN</button>
+    </div>
+
+    <header class="bg-slate-800 border-b border-slate-700 h-16 flex items-center justify-between px-6 shrink-0">
+        <div class="flex items-center gap-4">
+            <div class="w-3 h-3 rounded-full bg-red-500 animate-pulse"></div>
+            <span class="font-bold text-slate-200 tracking-wider">CORP-OS // INBOX</span>
+        </div>
+        
+        <div class="flex gap-8 w-1/2">
+            <div class="flex-1">
+                <div class="flex justify-between text-xs mb-1 mono"><span class="text-slate-400">PRESUPUESTO 💰</span><span id="val-budget" class="text-white">100%</span></div>
+                <div class="h-2 bg-slate-700 rounded overflow-hidden"><div id="bar-budget" class="h-full bg-emerald-500 progress-transition w-full"></div></div>
+            </div>
+            <div class="flex-1">
+                <div class="flex justify-between text-xs mb-1 mono"><span class="text-slate-400">REPUTACIÓN ⭐</span><span id="val-rep" class="text-white">100%</span></div>
+                <div class="h-2 bg-slate-700 rounded overflow-hidden"><div id="bar-rep" class="h-full bg-blue-500 progress-transition w-full"></div></div>
+            </div>
+            <div class="flex-1">
+                <div class="flex justify-between text-xs mb-1 mono"><span class="text-slate-400">LEGAL/SEGURIDAD 🛡️</span><span id="val-legal" class="text-white">100%</span></div>
+                <div class="h-2 bg-slate-700 rounded overflow-hidden"><div id="bar-legal" class="h-full bg-amber-500 progress-transition w-full"></div></div>
+            </div>
+        </div>
+
+        <div id="timer" class="text-2xl font-bold mono text-emerald-400">25:00</div>
+    </header>
+
+    <main class="flex-1 flex overflow-hidden">
+        <aside class="w-80 bg-slate-800/50 border-r border-slate-700 overflow-y-auto scrollbar-hide flex flex-col" id="inbox-list">
+            </aside>
+
+        <section class="flex-1 flex flex-col bg-slate-900 relative">
+            <div class="p-6 border-b border-slate-800 bg-slate-800/30 shrink-0">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h2 id="email-subject" class="text-2xl font-semibold text-white mb-2">Cargando sistema...</h2>
+                        <div class="text-sm text-slate-400 mono">
+                            <p>De: <span id="email-from" class="text-blue-400">---</span></p>
+                            <p>Fecha: T-Minus 24:00:00</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 bg-slate-700 text-xs rounded text-slate-300">CONFIDENCIAL</span>
+                </div>
+            </div>
+
+            <div class="p-8 overflow-y-auto flex-1 scrollbar-hide">
+                <div id="email-body" class="email-body max-w-3xl">
+                    Iniciando terminal de operaciones. Esperando conexión segura...
+                </div>
+            </div>
+
+            <div class="p-6 bg-slate-800 border-t border-slate-700 shrink-0">
+                <h3 class="text-xs uppercase tracking-widest text-slate-400 mb-4 mono">Acciones Ejecutivas Requeridas</h3>
+                <div id="action-buttons" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="end-screen" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/95">
+        <div id="calc-effect" class="text-xl mono text-blue-400 mb-8">Calculando métricas de rendimiento corporativo...</div>
+        <div id="end-content" class="hidden flex flex-col items-center max-w-3xl text-center">
+            <h1 id="end-title" class="text-5xl font-bold mb-4 uppercase"></h1>
+            <p id="end-desc" class="text-lg text-slate-300 mb-8"></p>
+            <div class="grid grid-cols-3 gap-6 mb-10 w-full">
+                <div class="bg-slate-800 p-4 rounded border border-slate-700">
+                    <div class="text-xs text-slate-400 mono mb-1">PRESUPUESTO FINAL</div>
+                    <div id="end-budget" class="text-2xl font-bold"></div>
+                </div>
+                <div class="bg-slate-800 p-4 rounded border border-slate-700">
+                    <div class="text-xs text-slate-400 mono mb-1">REPUTACIÓN (LTV)</div>
+                    <div id="end-rep" class="text-2xl font-bold"></div>
+                </div>
+                <div class="bg-slate-800 p-4 rounded border border-slate-700">
+                    <div class="text-xs text-slate-400 mono mb-1">AUDITORÍA LEGAL</div>
+                    <div id="end-legal" class="text-2xl font-bold"></div>
+                </div>
+            </div>
+            <button onclick="location.reload()" class="px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white rounded transition-colors">Reiniciar Simulación</button>
+        </div>
+    </div>
+
+    <script>
+        // --- AUDIO SYNTHESIS ENGINE ---
+        let audioCtx;
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playSound(type) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+            if (type === 'email') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, now); // A5
+                osc.frequency.exponentialRampToValueAtTime(1760, now + 0.1);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.linearRampToValueAtTime(100, now + 0.5);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.linearRampToValueAtTime(0.001, now + 0.5);
+                osc.start(now);
+                osc.stop(now + 0.5);
+            } else if (type === 'alarm') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.setValueAtTime(800, now + 0.2);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.linearRampToValueAtTime(0.001, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            }
+        }
+
+        // --- GAME STATE & DATA ---
+        let state = {
+            stage: 0,
+            budget: 100,
+            rep: 100,
+            legal: 100,
+            timeLeft: 1500, // 25 mins in seconds
+            timerInterval: null,
+            isGameOver: false
+        };
+
+        const stages = [
+            {
+                from: "Elena Rostova (CEO)",
+                subject: "URGENTE: Aprobación Modelo de Negocio (CE-c)",
+                body: `
+                    <p>Estimado Director,</p>
+                    <p>Estamos a 24 horas del lanzamiento y la junta de inversores sigue dividida sobre el modelo de infraestructura que soportará nuestra política de comercio electrónico. Necesito que tomes una decisión ejecutiva inmediata sobre nuestro modelo de abastecimiento comercial.</p>
+                    <p>Nuestro CAC (Coste de Adquisición de Cliente) está proyectado en 15€, y necesitamos asegurar que los márgenes operativos sean viables sin destruir la confianza del cliente inicial.</p>
+                    <table>
+                        <tr><th>Modelo</th><th>Coste Fijo/Mes</th><th>Margen Bruto</th><th>Tiempo de Envío Medio</th></tr>
+                        <tr><td>Stock Propio Tradicional</td><td>45.000 € (Almacenes)</td><td>45%</td><td>24 - 48h (Garantizado)</td></tr>
+                        <tr><td>Dropshipping Asiático</td><td>200 € (Software sync)</td><td>65%</td><td>12 - 20 días (Riesgo quejas)</td></tr>
+                        <tr><td>Marketplace B2B2C</td><td>12.000 € (Plataforma)</td><td>15% (Comisión)</td><td>Depende del Seller</td></tr>
+                    </table>
+                    <p>Si elegimos Stock Propio, quemaremos presupuesto casi al instante pero aseguramos el control total de la calidad. Si vamos a Dropshipping puro, el riesgo legal por productos defectuosos y la furia en redes sociales (reputación) podría hundirnos antes de terminar el primer trimestre, aunque los inversores aman los costes fijos casi nulos.</p>
+                    <p>¿Qué camino tomamos para maximizar nuestras opciones de supervivencia?</p>
+                `,
+                options: [
+                    { text: "Stock Propio (Control de Calidad)", effects: { budget: -20, rep: +10, legal: +10 } },
+                    { text: "Dropshipping Puro (Bajo Riesgo Financiero)", effects: { budget: +15, rep: -25, legal: -15 } },
+                    { text: "Marketplace Híbrido", effects: { budget: -5, rep: -5, legal: 0 } }
+                ]
+            },
+            {
+                from: "David Chen (CTO)",
+                subject: "Arquitectura Técnica de la Tienda (CE-a, d)",
+                body: `
+                    <p>Jefe, el equipo de desarrollo está en un punto muerto. Tenemos el diseño UI/UX aprobado, pero la base tecnológica (el core del e-commerce) no está desplegada en producción.</p>
+                    <p>Para cumplir con los estándares actuales de comercio electrónico, necesitamos decidir sobre qué CMS o Framework montaremos el catálogo de más de 10.000 SKUs.</p>
+                    <p><strong>Opción 1: Desarrollo a Medida (MERN Stack).</strong> Inversión enorme, escalabilidad perfecta. No pagamos comisiones a terceros. Tiempo de carga: < 0.8s. Problema: El equipo de seguridad advierte que las auditorías de vulnerabilidades están incompletas.</p>
+                    <p><strong>Opción 2: Shopify Plus (SaaS).</strong> Nos olvidamos de servidores y mantenimiento. Seguridad blindada. Tiempos de carga optimizados por su CDN. Problema: 2.000€/mes fijos + comisiones abusivas por cada transacción si no usamos Shopify Payments.</p>
+                    <p><strong>Opción 3: Prestashop / Magento (Open Source).</strong> Licencia gratuita. Total control del código en nuestros servidores. Problema: Requiere contratar 3 SysAdmins extra para gestionar caídas de servidor y parches de seguridad manuales.</p>
+                    <p>El reloj corre. La elección dictará nuestros gastos operativos y la resiliencia de la plataforma.</p>
+                `,
+                options: [
+                    { text: "Desarrollo a Medida (MERN)", effects: { budget: -25, rep: +15, legal: -10 } },
+                    { text: "Shopify Plus (SaaS Seguro)", effects: { budget: -15, rep: +10, legal: +15 } },
+                    { text: "Prestashop (Open Source)", effects: { budget: +10, rep: -10, legal: -5 } }
+                ]
+            },
+            {
+                from: "Marta Vilanova (CFO)",
+                subject: "Conflicto: Integración de Pasarelas de Pago (CE-g)",
+                body: `
+                    <p>He revisado el flujo financiero para mañana. Nuestro Ticket Medio estimado es de 85€. He paralizado la integración del checkout porque las opciones de pasarela de pago (Payment Gateways) propuestas por IT están arruinando el plan de negocio.</p>
+                    <p>Actualmente tenemos tres configuraciones sobre la mesa para procesar tarjetas y wallets:</p>
+                    <p><strong>1. Full Stripe + PayPal.</strong> Tienen la mejor conversión del mercado (menor Churn rate en el carrito), UX impecable. Pero nos aplican tarifas combinadas del ~2.9% + 0.35€ por transacción. A volumen, es una sangría de dinero.</p>
+                    <p><strong>2. Redsys (TPV Virtual Bancario Tradicional).</strong> Las comisiones son irrisorias (0.4%). Sin embargo, la interfaz de autenticación 3D Secure suele dar errores en móviles y exige que el usuario salga de nuestra web y vuelva a entrar. El abandono de carrito suele dispararse un 15%.</p>
+                    <p><strong>3. Modelo Cripto/Transferencia.</strong> Solo aceptamos transferencias bancarias SEPA y pasarelas de criptomonedas (Coinbase Commerce). Comisiones de casi 0%. Pero sabemos que el usuario medio del sector Retail detesta este formato. Podría destrozar las ventas de impulso.</p>
+                    <p>Dime qué activo. Tu decisión impactará directamente en la tesorería y en la experiencia de usuario (conversión).</p>
+                `,
+                options: [
+                    { text: "Stripe + PayPal (Priorizar Conversión)", effects: { budget: -15, rep: +15, legal: +5 } },
+                    { text: "Redsys (Priorizar Comisiones Bajas)", effects: { budget: +15, rep: -15, legal: +10 } },
+                    { text: "Solo Transferencia/Cripto (Cero Comisiones)", effects: { budget: +20, rep: -30, legal: -5 } }
+                ]
+            },
+            {
+                from: "Alerta de Sistema Automático (SecOps)",
+                subject: "CRÍTICO: Intento de Inyección SQL Detectado (CE-h)",
+                body: `
+                    <p class="text-red-400 font-bold glitch-effect">*** ALERTA DE SEGURIDAD DE NIVEL 1 ***</p>
+                    <p>Los firewalls perimetrales acaban de registrar actividad anómala originada en una botnet del este de Europa. Están lanzando comandos SQL Injection automatizados contra el módulo de registro de usuarios y la base de datos de facturación.</p>
+                    <p>El certificado SSL/TLS está activo, pero esto es un ataque a la lógica de la aplicación. Si logran penetrar, los datos personales de nuestros early-adopters quedarán comprometidos (nombres, direcciones, hashes de contraseñas).</p>
+                    <p>El Jefe de Infraestructura requiere instrucciones inmediatas de la dirección comercial:</p>
+                    <ul>
+                        <li><strong>Protocolo A:</strong> Apagar los servidores web inmediatamente (Modo Mantenimiento) durante 4 horas para parchear el código. Perderemos todo el tráfico de las campañas pre-lanzamiento que están activas ahora mismo.</li>
+                        <li><strong>Protocolo B:</strong> Comprar e implementar de urgencia un WAF (Web Application Firewall) Enterprise de Cloudflare. Cuesta 15.000€ la licencia de emergencia 24/7, pero mitigará el ataque sin downtime.</li>
+                        <li><strong>Protocolo C:</strong> Ignorar la alerta. Los ingenieros creen que es "probablemente" un ataque genérico que no superará las validaciones actuales de los formularios. Es apostar nuestra integridad legal.</li>
+                    </ul>
+                `,
+                options: [
+                    { text: "Protocolo A (Apagar Servidores - Downtime)", effects: { budget: 0, rep: -25, legal: +20 } },
+                    { text: "Protocolo B (Comprar Firewall WAF Enterprise)", effects: { budget: -25, rep: +5, legal: +25 } },
+                    { text: "Protocolo C (Ignorar y Confiar en el Código)", effects: { budget: 0, rep: 0, legal: -35 } }
+                ]
+            },
+            {
+                from: "Carlos Díaz (Director de Logística)",
+                subject: "Quiebra del Proveedor 3PL de Última Milla (CE-e)",
+                body: `
+                    <p>Esto es un desastre. Nuestro principal operador logístico (3PL) para la Península Ibérica acaba de comunicarnos que se declaran en huelga y no pueden garantizar el SLA (Service Level Agreement) de entregas en 24h para el lanzamiento de mañana.</p>
+                    <p>Tenemos miles de euros en campañas de marketing prometiendo "Envío Express al Día Siguiente". Si la logística falla, la política de comercio electrónico entera se desmorona frente al consumidor.</p>
+                    <p>He analizado el mercado de urgencia y tenemos estas salidas:</p>
+                    <p><strong>Alternativa 1:</strong> Contratar micro-flotas locales de empresas de paquetería express (Glovo, Uber Eats, mensajeros autónomos). Salvaríamos las entregas en las grandes ciudades, pero el coste logístico se multiplicará por 4, destrozando nuestro presupuesto de marketing restante.</p>
+                    <p><strong>Alternativa 2:</strong> Cambiar el banner central de la web a "Lanzamiento con Demora" y enviar un email a todos los pre-registrados avisando que los envíos tardarán 15 días laborables. Ofrecemos un descuento de compensación. Legalmente estamos limpios, pero la reputación se resentirá gravemente.</p>
+                    <p><strong>Alternativa 3:</strong> Activar un proveedor en Asia para que haga Dropshipping directo de los productos más vendidos, cancelando el envío desde nuestros almacenes bloqueados. El cliente recibirá el producto en 20 días sin empaquetado de marca (unboxing pobre), y el riesgo de aduanas sube drásticamente.</p>
+                `,
+                options: [
+                    { text: "Contratar Micro-flotas Locales (Sobrecoste)", effects: { budget: -30, rep: +15, legal: 0 } },
+                    { text: "Aviso de Retraso de 15 Días + Descuento", effects: { budget: -5, rep: -20, legal: +10 } },
+                    { text: "Activar Dropshipping Asiático de Emergencia", effects: { budget: +10, rep: -25, legal: -15 } }
+                ]
+            },
+            {
+                from: "Laura Jiménez (Head of Customer Success)",
+                subject: "Política de Logística Inversa y Devoluciones (CE-e)",
+                body: `
+                    <p>Necesito aprobación para publicar la política de Devoluciones (Logística Inversa) en el footer de la web antes de la indexación de Google.</p>
+                    <p>El estándar de la industria (tipo Amazon/Zalando) ha malcriado a los usuarios, que ahora exigen devoluciones a coste cero. Sin embargo, procesar una devolución nos cuesta una media de 12€ (transporte ida, transporte vuelta, reetiquetado, re-stocking). Con un ticket medio de 85€, una alta tasa de devolución nos lleva a la ruina comercial.</p>
+                    <p>Propuestas sobre la mesa:</p>
+                    <p><strong>Enfoque A: "Fricción Cero".</strong> Devoluciones gratuitas hasta 60 días, recogida en domicilio gratis. Aumentará drásticamente la tasa de conversión en el checkout porque eliminamos el miedo a comprar. Pero el departamento financiero asegura que quemaremos caja a niveles alarmantes.</p>
+                    <p><strong>Enfoque B: "Coste Compartido".</strong> El cliente tiene 14 días (legal) para devolver, pero se le descuentan 4.99€ en concepto de portes de logística inversa. Filtraremos a los compradores compulsivos y protegeremos el margen, aunque perderemos algunas ventas por falta de incentivo.</p>
+                    <p><strong>Enfoque C: "Política Restrictiva Extrema".</strong> Especificar en los términos que no aceptamos devoluciones si el precinto ha sido alterado de cualquier forma, obligando al usuario a enviar fotos y pagar el envío certificado a sus expensas para evaluar el caso.</p>
+                `,
+                options: [
+                    { text: "Fricción Cero (Devoluciones Gratis)", effects: { budget: -20, rep: +25, legal: +5 } },
+                    { text: "Coste Compartido (Descuento de 4.99€)", effects: { budget: +10, rep: -5, legal: +10 } },
+                    { text: "Política Restrictiva Extrema", effects: { budget: +20, rep: -25, legal: -15 } }
+                ]
+            },
+            {
+                from: "Servicios Jurídicos Externos",
+                subject: "BUROFAX: Infracción RGPD en entorno Staging (CE-f)",
+                body: `
+                    <p>Estimado Cliente,</p>
+                    <p>Tras una auditoría rutinaria de su entorno de pre-producción, hemos detectado que el banner de consentimiento de cookies no bloquea la instalación de rastreadores (Trackers del Píxel de Meta y Google Analytics 4) antes de que el usuario haga clic en "Aceptar".</p>
+                    <p>Durante la última semana de pruebas, han capturado datos de navegación y perfiles IP de aproximadamente 15.000 usuarios pre-registrados sin su consentimiento explícito, lo cual constituye una infracción muy grave del Reglamento General de Protección de Datos (RGPD) y la LSSI.</p>
+                    <p>Nuestra recomendación legal como sus asesores es la siguiente:</p>
+                    <ol>
+                        <li><strong>Notificación Transparente:</strong> Autodenunciarnos ante la AEPD (Agencia Española de Protección de Datos) dentro de las 72 horas exigidas, informar a los 15.000 usuarios del incidente, y purgar las bases de datos. Evitaremos la multa máxima, pero la prensa tecnológica nos destrozará reputacionalmente antes de abrir.</li>
+                        <li><strong>Ocultar y Parchear:</strong> Pedir a IT que arregle el banner esta misma noche en silencio. Conservamos los valiosos datos de retargeting recolectados para el lanzamiento. Si no hay denuncias externas, nadie lo sabrá. (Riesgo legal extremo si nos descubren, multas de hasta el 4% de la facturación global).</li>
+                        <li><strong>Borrado Silencioso:</strong> Borrar los datos ilegalmente obtenidos hoy mismo y parchear el banner, pero sin avisar a las autoridades. Nos cubrimos legalmente a medias, pero perdemos 15.000 leads altamente cualificados que costaron mucho dinero en campañas de SEM.</li>
+                    </ol>
+                `,
+                options: [
+                    { text: "Autodenuncia ante AEPD y Usuarios (Transparencia)", effects: { budget: -5, rep: -25, legal: +30 } },
+                    { text: "Ocultar y conservar los datos (Alto Riesgo)", effects: { budget: +15, rep: 0, legal: -40 } },
+                    { text: "Borrado Silencioso (Perder Leads, Parchear Banner)", effects: { budget: -15, rep: 0, legal: +10 } }
+                ]
+            },
+            {
+                from: "Marcos Torres (CMO / Growth Hacker)",
+                subject: "Propuesta: Compra de BBDD Externa para Lanzamiento (CE-f, b)",
+                body: `
+                    <p>¡Jefe! Como sabes, la crisis de las cookies nos ha dejado cortos de leads para el disparo de salida de mañana.</p>
+                    <p>Tengo una oferta sobre la mesa de un "Data Broker" independiente. Nos venden un CSV con 500.000 correos electrónicos altamente cualificados (compradores online de nuestro mismo sector en España). El precio es un chollo: 3.500€.</p>
+                    <p>Podemos meter este listado en Mailchimp, disparar una campaña masiva de Cold Email con un descuento agresivo de "Apertura" y reventar los servidores a ventas en las primeras horas.</p>
+                    <p>El problema que ve Legal: No tenemos "Doble Opt-In" ni prueba de consentimiento de estos usuarios. Enviar correos comerciales no solicitados masivamente se considera Spam y vulnera directamente el marco jurídico de comercio electrónico.</p>
+                    <p>Mis opciones planteadas:</p>
+                    <p><strong>A)</strong> Comprar la base y enviar la campaña comercial agresiva. Asumimos el riesgo, rezamos para que los filtros antispam de Gmail no nos hagan "Shadowban" y facturamos a lo grande.</p>
+                    <p><strong>B)</strong> Comprar la base, pero enviar una campaña de "Double Opt-In" pidiendo permiso para mandar ofertas. Solo un 2% aceptará, pero esos quedarán legalmente atados a nuestro CRM.</p>
+                    <p><strong>C)</strong> Rechazar la compra. Operar solo con tráfico orgánico e influencers pagados. El lanzamiento será mucho más lento de lo que exigen los accionistas, pero dormiremos tranquilos sin miedo a bloqueos de dominio.</p>
+                `,
+                options: [
+                    { text: "Compra y Disparo Masivo (Black Hat Marketing)", effects: { budget: +20, rep: -10, legal: -35 } },
+                    { text: "Compra y Campaña de Doble Opt-In (Capa Legal)", effects: { budget: -10, rep: 0, legal: +10 } },
+                    { text: "Rechazar BBDD Externa (Vía 100% Orgánica/Limpia)", effects: { budget: -15, rep: +15, legal: +20 } }
+                ]
+            },
+            {
+                from: "Equipo de Innovación y UX",
+                subject: "Implementación de Tendencias de Última Hora (CE-i)",
+                body: `
+                    <p>El mercado se mueve rápido. La competencia acaba de lanzar una actualización integrando nuevas tendencias de comercio electrónico y la junta exige que no nos quedemos atrás en la percepción de marca "innovadora".</p>
+                    <p>Nuestros desarrolladores dicen que pueden implementar dos módulos críticos antes de las 00:00, pero requieren inversión y asunción de riesgos de estabilidad:</p>
+                    <p><strong>1. Motor de Recomendación por Inteligencia Artificial (Cross-Selling).</strong> Analiza en tiempo real el carrito y sugiere productos complementarios. Históricamente, sube el ticket medio un 18%. Coste de implementación exprés: 8.000€.</p>
+                    <p><strong>2. Integración de Bizum Empresarial.</strong> Más del 40% de la Generación Z en España exige Bizum como medio de pago o abandonan el carrito móvil (Mobile Commerce). La API cuesta 2.000€ integrar hoy.</p>
+                    <p>El presupuesto empieza a estar ajustado. ¿Qué camino estratégico en innovación validas?</p>
+                    <p><strong>Opción 1:</strong> Integrar TODO (IA + Bizum). Inversión enorme, pero nos pone en la vanguardia absoluta de la conversión móvil y experiencia de usuario.</p>
+                    <p><strong>Opción 2:</strong> Integrar solo Bizum. Aseguramos la conversión móvil de los jóvenes (que son nuestro Core Target) con baja inversión, descartando el aumento de ticket medio que daría la IA.</p>
+                    <p><strong>Opción 3:</strong> Congelar innovación. Mantener la plataforma estable y clásica. Ahorramos todo el presupuesto, pero corremos el riesgo de ser percibidos como un e-commerce desfasado desde el Día 1.</p>
+                `,
+                options: [
+                    { text: "Integrar IA + Bizum (Inversión Total)", effects: { budget: -30, rep: +25, legal: +5 } },
+                    { text: "Integrar solo Bizum (Opción Conservadora)", effects: { budget: -10, rep: +10, legal: +5 } },
+                    { text: "Congelar Innovación (Ahorro)", effects: { budget: +15, rep: -15, legal: 0 } }
+                ]
+            },
+            {
+                from: "Centro de Operaciones de Red (NOC)",
+                subject: "EMERGENCIA: Tráfico Satura el Ancho de Banda (CE-h)",
+                body: `
+                    <p class="text-amber-400 font-bold glitch-effect">*** AVISO DE CARGA CRÍTICA DEL SISTEMA ***</p>
+                    <p>¡Hemos abierto puertas! Las campañas de influencers han funcionado DEMASIADO bien. Estamos recibiendo un pico de 50.000 usuarios concurrentes en los primeros 10 minutos. Nuestro servidor dedicado (Tier 1) está al 99% de CPU y la base de datos de inventario empieza a arrojar "Error 503: Service Unavailable".</p>
+                    <p>Los carritos de compra se están congelando. Los clientes están acudiendo a Twitter (X) para quejarse en masa de que no pueden finalizar el pago.</p>
+                    <p>Soluciones inmediatas para esta crisis de tráfico masivo:</p>
+                    <p><strong>Solución ALFA:</strong> Activar el Auto-Scaling de AWS (Cloud Computing). Se crearán clones del servidor dinámicamente para absorber todo el tráfico. Salva todas las ventas, pero el coste de ancho de banda por hora bajo este modelo de emergencia nos drenará decenas de miles de euros hoy mismo. Podría dejarnos en números rojos totales.</p>
+                    <p><strong>Solución BETA:</strong> Activar un sistema de "Sala de Espera Virtual" (tipo venta de entradas de conciertos). Deja entrar usuarios a cuentagotas. Estabiliza el servidor sin coste extra. Los que se queden fuera se enfadarán, pero garantizamos que los que están dentro compran con seguridad.</p>
+                    <p><strong>Solución GAMMA:</strong> Derivar el tráfico sobrante a una "Landing Page estática" (modo offline) pidiendo disculpas por el éxito y capturando su email para avisarles cuando la web vuelva a estar ágil. Matamos las ventas inmediatas impulsivas, pero protegemos la marca a coste cero y sin riesgos de seguridad de base de datos colapsada.</p>
+                `,
+                options: [
+                    { text: "Auto-Scaling AWS (Gastar a lo bestia para absorber tráfico)", effects: { budget: -40, rep: +20, legal: 0 } },
+                    { text: "Sala de Espera Virtual (Estabilidad a cuentagotas)", effects: { budget: 0, rep: -10, legal: +10 } },
+                    { text: "Landing Page Estática y captura de Email (Frenazo de ventas)", effects: { budget: +10, rep: -20, legal: +15 } }
+                ]
+            }
+        ];
+
+        // --- GAME LOGIC ---
+
+        function startGame() {
+            initAudio();
+            document.getElementById('start-screen').style.display = 'none';
+            renderSidebar();
+            loadStage(0);
+            
+            // Start Timer
+            state.timerInterval = setInterval(() => {
+                state.timeLeft--;
+                updateTimerDisplay();
+                
+                // Stress audio < 2 mins
+                if (state.timeLeft === 120) playSound('alarm');
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timerInterval);
+                    endGame('timeout');
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(state.timeLeft / 60).toString().padStart(2, '0');
+            const s = (state.timeLeft % 60).toString().padStart(2, '0');
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = `${m}:${s}`;
+            
+            if (state.timeLeft < 120) {
+                timerEl.classList.remove('text-emerald-400');
+                timerEl.classList.add('text-red-500', 'glitch-effect');
+            }
+        }
+
+        function renderSidebar() {
+            const list = document.getElementById('inbox-list');
+            list.innerHTML = '';
+            stages.forEach((s, idx) => {
+                const isCurrent = idx === state.stage;
+                const isPast = idx < state.stage;
+                const isFuture = idx > state.stage;
+                
+                let html = `
+                    <div class="p-4 border-b border-slate-700 ${isCurrent ? 'bg-slate-700/50 border-l-4 border-l-blue-500' : ''} ${isPast ? 'opacity-50' : ''} ${isFuture ? 'opacity-30 pointer-events-none' : ''}">
+                        <div class="text-xs text-slate-400 mono mb-1">${isPast ? '✓ RESUELTO' : isCurrent ? '▶ REQUIERE ACCIÓN' : 'BLOQUEADO'}</div>
+                        <div class="font-bold text-sm truncate text-white">${s.subject}</div>
+                        <div class="text-xs text-slate-500 truncate">${s.from}</div>
+                    </div>
+                `;
+                list.innerHTML += html;
+            });
+        }
+
+        function updateKPIs(effects) {
+            if (!effects) return;
+            
+            state.budget = Math.max(0, Math.min(100, state.budget + effects.budget));
+            state.rep = Math.max(0, Math.min(100, state.rep + effects.rep));
+            state.legal = Math.max(0, Math.min(100, state.legal + effects.legal));
+
+            const formatBar = (id, val) => {
+                document.getElementById(`val-${id}`).textContent = `${val}%`;
+                const bar = document.getElementById(`bar-${id}`);
+                bar.style.width = `${val}%`;
+                
+                // Color logic
+                bar.className = 'h-full progress-transition w-full';
+                if (val > 60) bar.classList.add('bg-emerald-500');
+                else if (val > 30) bar.classList.add('bg-amber-500');
+                else bar.classList.add('bg-red-500');
+            };
+
+            formatBar('budget', state.budget);
+            formatBar('rep', state.rep);
+            formatBar('legal', state.legal);
+
+            if (state.budget === 0 || state.rep === 0 || state.legal === 0) {
+                playSound('error');
+                endGame('kpi_fail');
+            }
+        }
+
+        function loadStage(idx) {
+            if (state.isGameOver) return;
+            const stage = stages[idx];
+            
+            document.getElementById('email-from').textContent = stage.from;
+            document.getElementById('email-subject').textContent = stage.subject;
+            document.getElementById('email-body').innerHTML = stage.body;
+
+            const actionsContainer = document.getElementById('action-buttons');
+            actionsContainer.innerHTML = '';
+            
+            stage.options.forEach((opt, oIdx) => {
+                const btn = document.createElement('button');
+                btn.className = "p-4 bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded text-sm text-left transition-all hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500";
+                
+                // We do NOT show the exact KPI math to the user to maintain immersion, 
+                // but we can show vague indicators or keep it completely blind.
+                // Keeping it blind forces them to read the email and understand the trade-offs.
+                
+                btn.innerHTML = `<span class="font-bold text-blue-300 block mb-1">Decisión ${String.fromCharCode(65+oIdx)}:</span>${opt.text}`;
+                btn.onclick = () => {
+                    updateKPIs(opt.effects);
+                    if (!state.isGameOver) {
+                        if (idx + 1 < stages.length) {
+                            state.stage++;
+                            playSound('email');
+                            renderSidebar();
+                            loadStage(state.stage);
+                        } else {
+                            endGame('victory');
+                        }
+                    }
+                };
+                actionsContainer.appendChild(btn);
+            });
+        }
+
+        function endGame(reason) {
+            state.isGameOver = true;
+            clearInterval(state.timerInterval);
+            
+            const screen = document.getElementById('end-screen');
+            const calcEffect = document.getElementById('calc-effect');
+            const endContent = document.getElementById('end-content');
+            const title = document.getElementById('end-title');
+            const desc = document.getElementById('end-desc');
+            
+            screen.classList.remove('hidden');
+
+            setTimeout(() => {
+                calcEffect.classList.add('hidden');
+                endContent.classList.remove('hidden');
+                
+                document.getElementById('end-budget').textContent = state.budget + '%';
+                document.getElementById('end-rep').textContent = state.rep + '%';
+                document.getElementById('end-legal').textContent = state.legal + '%';
+
+                if (reason === 'timeout') {
+                    title.textContent = "BANCARROTA POR TIEMPO (TIME OUT)";
+                    title.classList.add('text-red-500');
+                    desc.textContent = "Has sido incapaz de tomar decisiones clave antes de la hora de lanzamiento. La competencia ha ocupado nuestro lugar, el mercado te ha castigado y la junta directiva ha disuelto tu departamento.";
+                } else if (reason === 'kpi_fail') {
+                    title.textContent = "COLAPSO CORPORATIVO FATAL";
+                    title.classList.add('text-red-500');
+                    if (state.budget === 0) desc.textContent = "Te quedaste sin presupuesto operativo. La tienda cerró porque no podíais pagar a los proveedores logísticos ni a los servidores web. (Fracaso Económico)";
+                    if (state.rep === 0) desc.textContent = "La reputación de la marca llegó a cero. Las quejas en redes sociales y la prensa destruyeron la confianza de los consumidores, bajando el LTV a niveles insalvables. (Fracaso Comercial)";
+                    if (state.legal === 0) desc.textContent = "Vulneraste demasiadas normativas (RGPD, LSSI, pasarelas de pago). La Agencia Española de Protección de Datos y el Banco Central han paralizado tus operaciones. (Desastre Administrativo/Legal)";
+                } else if (reason === 'victory') {
+                    const avg = (state.budget + state.rep + state.legal) / 3;
+                    if (state.legal < 30) {
+                        title.textContent = "DESASTRE ADMINISTRATIVO";
+                        title.classList.add('text-orange-500');
+                        desc.textContent = "El e-commerce está online y hay ventas, pero las vulnerabilidades jurídicas y de ciberseguridad os han llevado a un escenario de auditorías penales inminentes. Tu puesto está en riesgo.";
+                    } else if (state.budget < 10) {
+                        title.textContent = "BANCARROTA TÉCNICA";
+                        title.classList.add('text-orange-500');
+                        desc.textContent = "El lanzamiento es un éxito de cara al cliente y jurídicamente sois impecables. Sin embargo, has quemado toda la tesorería de la empresa. No hay dinero para operar el mes que viene. Dependes de una ronda de financiación milagrosa.";
+                    } else if (avg >= 80) {
+                        title.textContent = "CEO LEYENDA (UNICORNIO)";
+                        title.classList.add('text-emerald-400');
+                        desc.textContent = "Despliegue magistral. Has sorteado la logística, protegido los datos, seleccionado las plataformas adecuadas y salvaguardado el presupuesto. El comercio electrónico es líder en su sector. Caso de estudio para escuelas de negocio.";
+                    } else {
+                        title.textContent = "SUPERVIVENCIA PÍRRICA";
+                        title.classList.add('text-yellow-400');
+                        desc.textContent = "El e-commerce ha logrado sobrevivir a las primeras 24 horas y tiene ventas recurrentes. Habéis sufrido recortes, problemas de reputación y fallos logísticos, pero el negocio sigue respirando. Ahora toca optimizar (RA 8). Buen trabajo, a medias.";
+                    }
+                }
+            }, 2500); // 2.5s of "calculating" suspense
+        }
+    </script>
+</body>
+</html>
